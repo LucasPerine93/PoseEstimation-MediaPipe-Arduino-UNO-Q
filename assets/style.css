@@ -1,0 +1,519 @@
+:root {
+    --bg-profundo: #040d1e;
+    --bg-azul-base: #071734;
+    --bg-azul-brilho: rgba(20, 102, 224, 0.34);
+    --bg-ciano-aura: rgba(0, 212, 255, 0.14);
+
+    --ciano: #00e5ff;
+    --ciano-claro: #7df3ff;
+    --ciano-borda: rgba(0, 229, 255, 0.82);
+    --ciano-sutil: rgba(0, 229, 255, 0.22);
+
+    --vidro: rgba(7, 22, 50, 0.78);
+    --vidro-forte: rgba(6, 18, 42, 0.92);
+    --cartao-interno: rgba(4, 13, 30, 0.72);
+
+    --texto-principal: #eaf6ff;
+    --texto-secundario: #8eb6dc;
+    --erro: #ff5c7c;
+    --sucesso: #22f2b6;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    width: 100%;
+    min-height: 100dvh;
+}
+
+body {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--texto-principal);
+    background-color: var(--bg-profundo);
+    background-image:
+        radial-gradient(ellipse 75% 55% at 50% 0%, rgba(28, 122, 255, 0.28), transparent 68%),
+        radial-gradient(circle at 50% 48%, var(--bg-azul-brilho), transparent 62%),
+        radial-gradient(circle at 82% 85%, var(--bg-ciano-aura), transparent 48%),
+        linear-gradient(160deg, #07193a 0%, #05122b 52%, #030b1c 100%);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Grade técnica sutil para reforçar o visual embarcado */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(rgba(0, 229, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.9) 25%, transparent 82%);
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.9) 25%, transparent 82%);
+}
+
+/* ====== LAYOUT PRINCIPAL ====== */
+
+.app-layout {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    width: 100%;
+    padding: 76px 20px 28px;
+}
+
+/* ====== CAIXA DO STREAM DE VÍDEO (BORDA AZUL CIANO) ====== */
+
+.caixa-video {
+    position: relative;
+    width: min(92vw, 760px, calc((100dvh - 190px) * 4 / 3));
+    min-width: 280px;
+    aspect-ratio: 4 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 20px;
+    border: 2px solid var(--ciano-borda);
+    background:
+        radial-gradient(circle at 50% 45%, rgba(12, 42, 88, 0.55), rgba(4, 12, 28, 0.96) 78%);
+    box-shadow:
+        0 0 0 1px rgba(0, 229, 255, 0.16),
+        0 0 24px rgba(0, 229, 255, 0.24),
+        0 0 64px rgba(0, 162, 255, 0.12),
+        0 20px 50px rgba(2, 7, 18, 0.72),
+        inset 0 0 28px rgba(0, 229, 255, 0.1);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.caixa-video::before {
+    content: "Aguardando stream da câmera...";
+    position: absolute;
+    z-index: 0;
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 229, 255, 0.22);
+    background: rgba(5, 16, 38, 0.72);
+    color: var(--texto-secundario);
+    font-size: 0.9rem;
+    letter-spacing: 0.02em;
+    animation: pulsoSuave 2.2s ease-in-out infinite;
+    transition: opacity 0.25s ease;
+}
+
+.caixa-video:has(#video[src^="data:"])::before {
+    opacity: 0;
+    pointer-events: none;
+}
+
+#video {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+    border-radius: 18px;
+    transition: opacity 0.25s ease;
+}
+
+#video:not([src]),
+#video[src=""] {
+    opacity: 0;
+}
+
+/* ====== BARRA DE CONTROLES ====== */
+
+.barra-controles {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 10px 16px;
+    border-radius: 999px;
+}
+
+/* Fundo em vidro fosco no pseudo-elemento para não criar containing block para elementos position: fixed */
+.barra-controles::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: var(--vidro);
+    border: 1px solid var(--ciano-sutil);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow:
+        0 12px 32px rgba(2, 8, 22, 0.6),
+        inset 0 1px 0 rgba(125, 243, 255, 0.14);
+}
+
+#botao-camera,
+#container-telemetria {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ====== BOTÕES DE AÇÃO E ÍCONES SVG ====== */
+
+#pausar-camera,
+#botao-telemetria {
+    position: relative;
+    z-index: 1;
+    width: 52px;
+    height: 52px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1.5px solid rgba(0, 229, 255, 0.34);
+    background: linear-gradient(155deg, rgba(16, 48, 98, 0.92), rgba(7, 22, 50, 0.96));
+    color: var(--ciano-claro);
+    cursor: pointer;
+    box-shadow:
+        0 6px 18px rgba(2, 8, 22, 0.55),
+        inset 0 1px 0 rgba(170, 244, 255, 0.18);
+    transition:
+        transform 0.18s ease,
+        border-color 0.2s ease,
+        background 0.2s ease,
+        box-shadow 0.2s ease,
+        color 0.2s ease;
+}
+
+#pausar-camera:hover,
+#botao-telemetria:hover {
+    transform: translateY(-2px);
+    border-color: var(--ciano);
+    color: #ffffff;
+    background: linear-gradient(155deg, rgba(16, 76, 138, 0.95), rgba(8, 34, 72, 0.98));
+    box-shadow:
+        0 0 20px rgba(0, 229, 255, 0.36),
+        0 10px 22px rgba(2, 8, 22, 0.65),
+        inset 0 1px 0 rgba(210, 252, 255, 0.28);
+}
+
+#pausar-camera:active,
+#botao-telemetria:active {
+    transform: scale(0.94);
+}
+
+#pausar-camera:focus-visible,
+#botao-telemetria:focus-visible {
+    outline: 2px solid var(--ciano);
+    outline-offset: 3px;
+}
+
+.icone {
+    width: 24px;
+    height: 24px;
+    display: block;
+    flex-shrink: 0;
+    pointer-events: none;
+    transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+#pausar-camera:hover .icone,
+#botao-telemetria:hover .icone {
+    filter: drop-shadow(0 0 7px rgba(0, 229, 255, 0.72));
+}
+
+/* Alternância entre ícones de Pause e Play no botão da câmera */
+#pausar-camera .icone-play {
+    display: none;
+}
+
+#pausar-camera.pausada .icone-pause,
+#pausar-camera[data-pausada="true"] .icone-pause,
+#pausar-camera[aria-pressed="true"] .icone-pause {
+    display: none;
+}
+
+#pausar-camera.pausada .icone-play,
+#pausar-camera[data-pausada="true"] .icone-play,
+#pausar-camera[aria-pressed="true"] .icone-play {
+    display: block;
+}
+
+#pausar-camera.pausada,
+#pausar-camera[data-pausada="true"],
+#pausar-camera[aria-pressed="true"] {
+    border-color: var(--ciano);
+    color: #ffffff;
+    background: linear-gradient(155deg, rgba(0, 168, 214, 0.42), rgba(7, 36, 74, 0.96));
+    box-shadow:
+        0 0 20px rgba(0, 229, 255, 0.38),
+        inset 0 0 12px rgba(0, 229, 255, 0.18);
+}
+
+/* Destaque automático do botão de telemetria quando o painel estiver aberto */
+#container-telemetria:has(#painel-telemetria[style*="block"]) #botao-telemetria {
+    border-color: var(--ciano);
+    color: #ffffff;
+    background: linear-gradient(155deg, rgba(0, 180, 224, 0.36), rgba(8, 36, 76, 0.96));
+    box-shadow:
+        0 0 22px rgba(0, 229, 255, 0.4),
+        inset 0 0 12px rgba(0, 229, 255, 0.2);
+}
+
+/* ====== MENSAGENS (ERRO, SUCESSO, STATUS) NO TOPO DA TELA ====== */
+
+#mensagem-camera {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    z-index: 1000;
+    transform: translate(-50%, 0) scale(1);
+    max-width: min(92vw, 480px);
+    padding: 11px 22px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(0, 229, 255, 0.65);
+    background: var(--vidro-forte);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    color: var(--texto-principal);
+    font-size: 0.9rem;
+    font-weight: 500;
+    letter-spacing: 0.015em;
+    text-align: center;
+    line-height: 1.35;
+    box-shadow:
+        0 10px 30px rgba(2, 8, 22, 0.62),
+        0 0 22px rgba(0, 229, 255, 0.24),
+        inset 0 1px 0 rgba(160, 246, 255, 0.18);
+    transition:
+        opacity 0.25s ease,
+        transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0.25s ease;
+}
+
+#mensagem-camera:empty {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate(-50%, -18px) scale(0.95);
+}
+
+/* Variantes opcionais caso queira diferenciar por classe no app.js */
+#mensagem-camera.erro {
+    border-color: rgba(255, 92, 124, 0.78);
+    color: #ffdbe3;
+    box-shadow:
+        0 10px 30px rgba(2, 8, 22, 0.65),
+        0 0 22px rgba(255, 92, 124, 0.28);
+}
+
+#mensagem-camera.sucesso {
+    border-color: rgba(34, 242, 182, 0.75);
+    color: #d9fff3;
+    box-shadow:
+        0 10px 30px rgba(2, 8, 22, 0.65),
+        0 0 22px rgba(34, 242, 182, 0.25);
+}
+
+/* ====== PAINEL DE TELEMETRIA ====== */
+
+#painel-telemetria {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 900;
+    width: 288px;
+    padding: 18px;
+    border-radius: 18px;
+    border: 1px solid rgba(0, 229, 255, 0.36);
+    background: var(--vidro-forte);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow:
+        0 18px 42px rgba(2, 8, 22, 0.72),
+        0 0 26px rgba(0, 229, 255, 0.16),
+        inset 0 1px 0 rgba(160, 246, 255, 0.18);
+    animation: surgirPainel 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#painel-telemetria::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 20px;
+    right: 20px;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, var(--ciano), transparent);
+}
+
+.telemetria-titulo {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(0, 229, 255, 0.16);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ciano-claro);
+}
+
+.telemetria-titulo::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ciano);
+    box-shadow: 0 0 10px var(--ciano);
+    animation: pulsoSuave 1.8s ease-in-out infinite;
+}
+
+.telemetria-bloco {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.telemetria-bloco-titulo {
+    align-self: flex-start;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 229, 255, 0.28);
+    background: rgba(0, 229, 255, 0.1);
+    color: var(--texto-principal);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+}
+
+.telemetria-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#uso-cpu,
+#temp-cpu,
+.telemetria-linha-ram {
+    display: flex;
+    align-items: baseline;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(0, 229, 255, 0.14);
+    border-left: 3px solid rgba(0, 229, 255, 0.65);
+    background: var(--cartao-interno);
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+    font-size: 0.84rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--texto-principal);
+    line-height: 1.35;
+}
+
+.telemetria-linha-ram {
+    flex-wrap: wrap;
+    gap: 2px;
+}
+
+#total-ram {
+    color: var(--texto-secundario);
+}
+
+/* ====== ANIMAÇÕES ====== */
+
+@keyframes surgirPainel {
+    from {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes pulsoSuave {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.48;
+    }
+}
+
+/* ====== RESPONSIVIDADE ====== */
+
+@media (max-width: 1080px) {
+    #painel-telemetria {
+        top: auto;
+        right: auto;
+        bottom: 98px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(92vw, 310px);
+        animation: surgirPainelMobile 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+}
+
+@keyframes surgirPainelMobile {
+    from {
+        opacity: 0;
+        transform: translate(-50%, 10px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+    }
+}
+
+@media (max-width: 560px) {
+    .app-layout {
+        gap: 18px;
+        padding: 72px 14px 22px;
+    }
+
+    .caixa-video {
+        border-radius: 16px;
+    }
+
+    #video {
+        border-radius: 14px;
+    }
+
+    #pausar-camera,
+    #botao-telemetria {
+        width: 48px;
+        height: 48px;
+    }
+
+    .icone {
+        width: 22px;
+        height: 22px;
+    }
+
+    #mensagem-camera {
+        top: 14px;
+        padding: 9px 16px;
+        font-size: 0.84rem;
+    }
+}

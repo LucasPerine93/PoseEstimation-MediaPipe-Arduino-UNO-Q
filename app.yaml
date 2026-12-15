@@ -1,0 +1,6 @@
+name: MediaPipe-PoseEstimation-NCNN
+description: ""
+ports: []
+bricks:
+- arduino:web_ui: {}
+icon: 🏃

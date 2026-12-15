@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visão UNO Q</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-layout">
+        <div class="caixa-video">
+            <img id="video" alt="Stream da câmera" />
+        </div>
+
+        <div class="barra-controles">
+            <div id="botao-camera">
+                <button id="pausar-camera" type="button" aria-label="Pausar ou retomar câmera">
+                    <svg class="icone icone-pause" viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="icones.svg#icone-pause"></use>
+                    </svg>
+                    <svg class="icone icone-play" viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="icones.svg#icone-play"></use>
+                    </svg>
+                </button>
+                <span id="mensagem-camera"></span>
+            </div>
+
+            <div id="container-telemetria">
+                <button id="botao-telemetria" type="button" aria-label="Telemetria do sistema">
+                    <svg class="icone icone-telemetria" viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="icones.svg#icone-telemetria"></use>
+                    </svg>
+                </button>
+                <div id="painel-telemetria" style="display: none">
+                    <span class="telemetria-titulo">
+                        Telemetria do Sistema
+                    </span>
+                    <div class="telemetria-bloco">
+                        <span class="telemetria-bloco-titulo">Arduino UNO Q</span>
+                        <div class="telemetria-lista">
+                            <span id="uso-cpu">Uso da CPU: --</span>
+                            <span id="temp-cpu">Temperatura da CPU: --</span>
+                        
+                            <div class="telemetria-linha-ram">
+                                <span id="uso-ram">Uso de RAM: --</span>
+                                <span id="total-ram"> / --</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="libs/socket.io.min.js"></script>
+    <script src="libs/arduino.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
