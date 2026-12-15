@@ -80,8 +80,7 @@ class PoseEstimation:
                     # Desenha os pontos de cada articulação em azul        
                     for x, y, z, visibility, _ in lm_corpo:
                         if visibility > 0.5:
-                            cx, cy = int(x), int(y)
-                            cv2.circle(frame, (cx, cy), 5, (255, 0, 0), -1)
+                            cv2.circle(frame, (int(x), int(y)), 5, (255, 0, 0), -1)
 
             _, buffer = cv2.imencode('.jpg', frame, [int(cv2.IMWRITE_JPEG_QUALITY), 65])
             img_base64 = base64.b64encode(buffer).decode('utf-8')
